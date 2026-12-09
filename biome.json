@@ -1,0 +1,159 @@
+{
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  "formatter": {
+    "indentStyle": "space",
+    "indentWidth": 2,
+    "lineWidth": 80
+  },
+  "javascript": {
+    "formatter": {
+      "quoteStyle": "single",
+      "semicolons": "always",
+      "trailingCommas": "all",
+      "expand": "auto"
+    },
+    "parser": {
+      "unsafeParameterDecoratorsEnabled": true
+    }
+  },
+  "assist": {
+    "actions": {
+      "source": {
+        "organizeImports": "on"
+      }
+    }
+  },
+  "linter": {
+    "rules": {
+      "preset": "recommended",
+      "complexity": {
+        "useArrowFunction": "off"
+      },
+      "suspicious": {
+        "noExplicitAny": "error",
+        "noConsole": "error"
+      },
+      "style": {
+        "useBlockStatements": "error",
+        "noNestedTernary": "error",
+        "useImportType": {
+          "level": "error",
+          "options": {
+            "style": "inlineType"
+          }
+        },
+        "noNonNullAssertion": "error",
+        "useConst": "error"
+      },
+      "correctness": {
+        "noUnusedVariables": "error",
+        "noUnusedImports": "error",
+        "useHookAtTopLevel": "error",
+        "useExhaustiveDependencies": "error"
+      },
+      "nursery": {
+        "noFloatingPromises": "error",
+        "noMisusedPromises": "error"
+      }
+    }
+  },
+  "files": {
+    "includes": ["**", "!**/dist", "!**/node_modules", "!**/graphify-out"]
+  },
+  "overrides": [
+    {
+      "includes": ["src/domain/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "options": {
+                "patterns": [
+                  {
+                    "group": "@nestjs/*",
+                    "message": "Domain depends on nothing outside itself"
+                  },
+                  {
+                    "group": "zod",
+                    "message": "Domain depends on nothing outside itself"
+                  },
+                  {
+                    "group": "**/application/**",
+                    "message": "Domain depends on nothing outside itself"
+                  },
+                  {
+                    "group": "**/infrastructure/**",
+                    "message": "Domain depends on nothing outside itself"
+                  },
+                  {
+                    "group": "**/api/**",
+                    "message": "Domain depends on nothing outside itself"
+                  }
+                ]
+              },
+              "level": "error"
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/application/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "options": {
+                "patterns": [
+                  {
+                    "group": "@nestjs/*",
+                    "message": "Application must not import Nest, infrastructure or api"
+                  },
+                  {
+                    "group": "**/infrastructure/**",
+                    "message": "Application must not import Nest, infrastructure or api"
+                  },
+                  {
+                    "group": "**/api/**",
+                    "message": "Application must not import Nest, infrastructure or api"
+                  }
+                ]
+              },
+              "level": "error"
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/api/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "options": {
+                "patterns": [
+                  {
+                    "group": "**/infrastructure/**",
+                    "message": "Api depends on application contracts, not infrastructure"
+                  }
+                ]
+              },
+              "level": "error"
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["database/**"],
+      "linter": {
+        "rules": {
+          "suspicious": {
+            "noConsole": "off"
+          }
+        }
+      }
+    }
+  ]
+}
